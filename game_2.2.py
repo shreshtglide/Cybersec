@@ -30,6 +30,7 @@ class RailfenceCipher:
         self.app.configure(fg_color=BG)
         self.on_compelete=on_complete
         self.on_home=on_home
+        self.pattern=self.make_pattern()
         self.ui()
     
     def ui(self):
@@ -75,3 +76,45 @@ class RailfenceCipher:
         self.complete_btn=ctk.CTkButton(self.footer_frame,text="COMPLETE",font=("Helvetica",14,"bold"),width=150,height=50,fg_color=FIELD,text_color="white",hover_color=PURPLE_DIM,status="disabled",command=self.complete)
         self.complete_btn.pack(side="right")
 
+        self.answer_frame=ctk.CTkFrame(self.main,fg_color="transparent")
+        self.answer_frame.pack(side="bottom",pady=(10,0))
+        self.answer_label=ctk.CTkLabel(self.answer_frame,text="FINAL ANSWER: ",font=("Helvetica",14,"bold"),text_color="white")
+        self.answer_label.pack(side="left",padx=(0,10))
+
+        self.answer=ctk.CTkEntry(self.answer_frame,width=300,height=50,corner_radius=10,border_color=PURPLE_DIM,border_width=2,justify="center",font=("Courier",18,"bold"),placeholder_text="Encrypted Password",text_color="white")
+        self.answer.pack(side="left")
+
+        self.answer.bind("<KeyRelease>",self.on_ans_type())
+        self.answer.bind("<Return>",lambda e:self.verify())
+
+        self.verify_btn=ctk.CTkButton(self.answer_frame,text="VERIFY",font=("Helvetica",12,"bold"),fg_color=PURPLE_DIM,text_color="white",hover_color=PURPLE,height=40,width=100,command=self.verify)
+        self.verify_btn.pack(side="left",padx=(10,0))
+
+        self.hint_frame=ctk.CTkFrame(self.main,fg_color=PANEL,corner_radius=15,border_width=2,border_color=PURPLE_DIM)
+
+
+        self.hint_text=ctk.CTkLabel(self.hint_frame,text=f"Write the password diagonally across {KEY} rails, going down "
+                "then up. Then read each rail from left to right, top rail "
+                "first, and join them to get the encrypted password. \nEg: TRIAL"
+                "\nRail 1: T . . . I . . . A . . .\nRail 2: . R    A    L .\nEncrypted = TILRA",font=("Helvetica",14),text_color=TEXT_MUTED,wraplength=600,justify="left")
+
+        self.hint_text.pack(anchor="w",padx=15,pady=(10,0))
+
+        self.hint_frame.bind("<Configure>",lambda e: self.hint_text.configure(wraplength=max(200,e.width-40)))
+
+
+        self.rail_frame=ctk.CTkFrame(self.main,fg_color=PANEL,corner_radius=10)
+        self.rail_frame.pack(expand=True,pady=(0,5),fill="both")
+
+        self.grid_frame=ctk.CTkFrame(self.rail_frame,fg_color="transparent")
+        self.grid_frame.pack(expand=True,padx=10,pady=10)
+
+        for i in range(len(PASSWORD)):
+            self.cell=ctk.CTkEntry(self.grid_frame,width=50,height=50,corner_radius=10,border_color=PURPLE_DIM,border_width=2,justify="center",font=("Helvetica",18,"bold"))
+
+            self.cell.grid(row=self.pattern[i],column=i,padx=6,pady= 10)
+            self.cell.bind("<KeyRelease>",lambda e,k=i:self.on_cell(k))
+
+            self.cells.append(self.cell)
+
+        self.cells[0].focus_set()
