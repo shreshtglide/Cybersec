@@ -30,8 +30,20 @@ class RailfenceCipher:
         self.app.configure(fg_color=BG)
         self.on_compelete=on_complete
         self.on_home=on_home
-        #self.pattern=self.make_pattern()
+        self.pattern=self.make_pattern()
+        self.answer=self.encrypt()
         self.ui()
+
+    def make_pattern(self):
+        if KEY<2:
+            return[0]*PASSWORD
+        self.stairs=list(range(KEY))
+
+
+    def clear_screen(self):
+        for widget in self.app.winfo_children():
+            widget.destroy()
+
     
     def ui(self):
         self.clear_screen()
@@ -127,6 +139,50 @@ class RailfenceCipher:
         if self.hint_visible:
             self.hint_frame.pack(fill="x", pady=(0, 10), before=self.rail_frame)
         else:
-            self.hint_frame.pack_forget()
+            self.hint_frame.pack_forget()   
+
+    def on_cell(self,i):
+        self.cell=self.cells[i]
+        self.letters=[c for c in  self.cell.get().upper() if c in ALPHABET]
+
+        self.cell.delete(0,"end")
+
+        if not self.letters:
+            self.cell.configure(border_color=PURPLE_DIM)
+            return
+
+        self.letter=self.letters[-1]
+
+        self.cell.insert(0,self.letter)
+
+        if self.letter==PASSWORD[i]:
+            self.solved[i]=True
+
+            self.cell.configure(border_color=GOOD,text_color=GOOD,state="disabled")
+
+            self.status.configure(text=f"Letter {i+1} placed correctly",text_color=GOOD)
+
+            for j in range(i+1,len(self.cells)):
+                if not self.solved[j]:
+                    self.cells[j].focus_set()
+                    break
+
+            if all(self.solved):
+                self.status.configure(text="Placed all letters. Now enter the final answer",text_color=GOOD)
+
+                self.answer.focus_set()
+
+        else:
+            self.cell.configure(border_color=BAD,text_color=BAD)
+            
+            self.status.configure(text=f"Letter {i+1} placed incorrectly",text_color=BAD)
 
 
+
+
+
+
+        
+
+
+        
