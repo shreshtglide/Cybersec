@@ -30,7 +30,7 @@ class RailfenceCipher:
         self.app.configure(fg_color=BG)
         self.on_compelete=on_complete
         self.on_home=on_home
-        self.pattern=self.make_pattern()
+        #self.pattern=self.make_pattern()
         self.ui()
     
     def ui(self):
@@ -118,3 +118,15 @@ class RailfenceCipher:
             self.cells.append(self.cell)
 
         self.cells[0].focus_set()
+
+
+        self.hint_visible = False
+
+    def toggle_hint(self):
+        self.hint_visible = not self.hint_visible
+        if self.hint_visible:
+            self.hint_frame.pack(fill="x", pady=(0, 10), before=self.rail_frame)
+        else:
+            self.hint_frame.pack_forget()
+
+
