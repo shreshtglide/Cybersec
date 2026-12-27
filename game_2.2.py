@@ -37,8 +37,11 @@ class RailfenceCipher:
     def make_pattern(self):
         if KEY<2:
             return[0]*PASSWORD
-        self.stairs=list(range(KEY))
+        self.stairs=list(range(KEY))+list(range(KEY-2,0,-1))
+        return[self.stairs[i%len(self.stairs)]for i in range(len(PASSWORD))]
 
+    def encrypt(self):
+        return"".join(PASSWORD[i]for k in range(KEY)  for i in range(len(PASSWORD))if self.pattern[i]==k)
 
     def clear_screen(self):
         for widget in self.app.winfo_children():
@@ -177,12 +180,52 @@ class RailfenceCipher:
             
             self.status.configure(text=f"Letter {i+1} placed incorrectly",text_color=BAD)
 
+    def on_ans_type(self,_event=None):
+        if self.solved:
+            return
+        self.text="".join(c for c in  self.answer.get().upper() if c in ALPHABET)
+        self.answer.delete(0,"end")
+        self.answer.insert(0,self.text)
+        self.answer.configure(border_color=PURPLE_DIM)
+
+    def verify(self):
+        if self.solved:
+            return
+        if not all(self.solved):
+            self.status.configure(text="Enter all letters in the rails",text_color=BAD)
+            return
+
+        self.temp=self.answer.get()
+        if not self.temp.strip():
+            self.status.configure(text="Enter answer first",text_color=BAD)
+
+        if self.temp.strip().upper()==self.answer:
+            self.solved=True
+            self.answer.configure(border_color=GOOD,text_color=GOOD,state="disabled")
+
+            self.verify.configure(state="disabled")
+            
+            self.status.configure(text="Congratulations! Cipher cracked, Password encrypted",text_color=GOOD)
+            self.complete.configure(state="normal",fg_color=PURPLE)
+
+        else:
+            self.answer.configure(border_color=BAD)
+            self.status.configure(text="Not quite, incorrect. Check the rail order in the hint",text_color=BAD)
+
+    def complete(self):
+        if self.on_complete:
+            self.clear_screen()
+            self.on_complete(self.app)
+        else:
+            self.app.destroy()
+    
+    def run(self):
+        self.app.mainloop()
+    
+    
+if __name__ == "__main__":
+    s = RailfenceCipher()
+    s.run()
+    
 
 
-
-
-
-        
-
-
-        
